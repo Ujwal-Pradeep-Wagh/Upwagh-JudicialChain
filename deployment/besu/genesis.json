@@ -1,0 +1,44 @@
+{
+  "config": {
+    "chainId": 1337,
+    "berlinBlock": 0,
+    "londonBlock": 0,
+    "ibft2": {
+      "blockperiodseconds": 2,
+      "epochlength": 30000,
+      "requesttimeoutseconds": 4,
+      "blockreward": "0",
+      "miningbeneficiary": "0x0000000000000000000000000000000000000000"
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x58ee40ba",
+  "gasLimit": "0x1fffffffffffff",
+  "difficulty": "0x1",
+  "mixHash": "0x63746963616c2062797a616e74696e65206661756c7420746f6c6572616e6365",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "alloc": {
+    "REPLACE_WITH_DEPLOYER_ADDRESS": {
+      "balance": "0x21E19E0C9BAB2400000"
+    },
+    "REPLACE_WITH_RELAYER_ADDRESS": {
+      "balance": "0x21E19E0C9BAB2400000"
+    },
+    "REPLACE_WITH_NODE1_ADDRESS": {
+      "balance": "0x0"
+    },
+    "REPLACE_WITH_NODE2_ADDRESS": {
+      "balance": "0x0"
+    },
+    "REPLACE_WITH_NODE3_ADDRESS": {
+      "balance": "0x0"
+    },
+    "REPLACE_WITH_NODE4_ADDRESS": {
+      "balance": "0x0"
+    }
+  },
+  "extraData": "REPLACE_WITH_IBFT2_EXTRA_DATA",
+  "number": "0x0",
+  "gasUsed": "0x0",
+  "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+}

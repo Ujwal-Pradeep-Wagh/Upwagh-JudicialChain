@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JudicialChain — Setup Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .hero { background: linear-gradient(135deg, #1e3a5f 0%, #1e1b4b 100%); padding: 60px 40px; text-align: center; border-bottom: 1px solid #334155; }
+  .hero h1 { font-size: 36px; font-weight: 800; color: #f8fafc; margin-bottom: 8px; }
+  .hero p  { color: #94a3b8; font-size: 16px; }
+  .badge { display: inline-block; background: #2563eb; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  .phase { margin-bottom: 48px; }
+  .phase-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
+  .phase-num { width: 40px; height: 40px; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0; }
+  .phase-title { font-size: 20px; font-weight: 700; color: #f1f5f9; }
+  .phase-sub   { font-size: 13px; color: #64748b; }
+
+  .step { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px 24px; margin-bottom: 14px; }
+  .step-title { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .step p { font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+  .step p:last-child { margin-bottom: 0; }
+
+  pre, code { font-family: "SF Mono", "Fira Code", Consolas, monospace; }
+  pre {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-left: 3px solid #2563eb;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #7dd3fc;
+    overflow-x: auto;
+    margin: 8px 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  code { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #7dd3fc; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 6px; }
+  .tag-t1 { background: #166534; color: #86efac; }
+  .tag-t2 { background: #713f12; color: #fde68a; }
+  .tag-t3 { background: #1e3a5f; color: #7dd3fc; }
+  .tag-t4 { background: #4a1d96; color: #ddd6fe; }
+  .tag-once { background: #1e293b; color: #64748b; border: 1px solid #334155; }
+
+  .warn  { background: #451a03; border: 1px solid #92400e; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #fde68a; margin: 10px 0; }
+  .ok    { background: #052e16; border: 1px solid #166534; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #86efac; margin: 10px 0; }
+  .info  { background: #0c1a2e; border: 1px solid #1e3a5f; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #7dd3fc; margin: 10px 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  th { background: #1e293b; padding: 8px 12px; text-align: left; color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 10px 12px; border-bottom: 1px solid #1e293b; color: #e2e8f0; }
+  td code { color: #7dd3fc; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .port-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px 18px; }
+  .port-card .port { font-size: 22px; font-weight: 800; color: #7dd3fc; font-family: monospace; }
+  .port-card .label { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .port-card a { color: #7dd3fc; text-decoration: none; font-size: 12px; }
+
+  .trouble { background: #1e293b; border: 1px solid #334155; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+  .trouble-q { padding: 14px 18px; font-weight: 600; color: #fbbf24; font-size: 14px; cursor: pointer; user-select: none; }
+  .trouble-a { padding: 0 18px 14px; font-size: 13px; color: #94a3b8; }
+
+  @media(max-width:600px) { .grid2 { grid-template-columns: 1fr; } .hero { padding: 40px 20px; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">⚖️ JudicialChain</div>
+  <h1>Setup Guide</h1>
+  <p>Blockchain-Based Case Filing & Hearing History System<br>Step-by-step guide from zero to running in ~15 minutes</p>
+</div>
+
+<div class="container">
+
+  <!-- PHASE 0 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">0</div>
+      <div>
+        <div class="phase-title">Prerequisites</div>
+        <div class="phase-sub">Install these tools before anything else</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">📦 Node.js v20</div>
+      <p>Check if installed: <code>node --version</code> (need v18 or v20)</p>
+      <p><strong>macOS:</strong></p>
+      <pre>brew install node@20</pre>
+      <p><strong>Ubuntu / Debian:</strong></p>
+      <pre>curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs</pre>
+      <p><strong>Windows:</strong> Download installer from <a href="https://nodejs.org" style="color:#7dd3fc">nodejs.org</a></p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🐘 PostgreSQL 16</div>
+      <p><strong>macOS:</strong></p>
+      <pre>brew install postgresql@16
+brew services start postgresql@16</pre>
+      <p><strong>Ubuntu:</strong></p>
+      <pre>sudo apt install postgresql postgresql-contrib
+sudo service postgresql start</pre>
+      <p><strong>Windows:</strong> <a href="https://www.postgresql.org/download/windows/" style="color:#7dd3fc">postgresql.org/download/windows</a></p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🦊 MetaMask Browser Extension</div>
+      <p>Install from <a href="https://metamask.io/download/" style="color:#7dd3fc">metamask.io/download</a> — Chrome or Firefox.</p>
+      <p>You will configure it in Phase 5. No account needed yet.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">📦 IPFS (Optional)</div>
+      <p>Download <a href="https://docs.ipfs.tech/install/ipfs-desktop/" style="color:#7dd3fc">IPFS Desktop</a> or install CLI:</p>
+      <pre>npm install -g ipfs</pre>
+      <div class="info">💡 If you skip IPFS, enter any text like <code>QmTestDoc123</code> in the CID field when testing. The system still works — documents just won't be on IPFS.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div>
+        <div class="phase-title">Extract &amp; Configure</div>
+        <div class="phase-sub">Unzip the project and copy the .env files</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">📁 Unzip the project</div>
+      <pre>unzip judicial-blockchain-system.zip
+cd judicial-blockchain</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">⚙️ Copy environment files <span class="tag tag-once">ONE TIME</span></div>
+      <p>The <code>.env.local</code> file is pre-filled for local development — no changes needed.</p>
+      <pre># macOS / Linux
+cp .env.local .env
+cp .env.local backend/.env
+
+# Windows (PowerShell)
+Copy-Item .env.local .env
+Copy-Item .env.local backend\.env</pre>
+      <div class="ok">✅ The .env.local file uses Hardhat's default test keys. Safe for local development only.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div>
+        <div class="phase-title">Database Setup</div>
+        <div class="phase-sub">Create PostgreSQL user and database</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🗄️ Create the database <span class="tag tag-once">ONE TIME</span></div>
+      <p><strong>macOS / Linux:</strong></p>
+      <pre>sudo -u postgres psql << 'SQL'
+CREATE USER judicial_user WITH PASSWORD 'judicial_local_password';
+CREATE DATABASE judicial_db OWNER judicial_user;
+GRANT ALL PRIVILEGES ON DATABASE judicial_db TO judicial_user;
+\q
+SQL</pre>
+      <p><strong>Windows (run in PowerShell as Administrator):</strong></p>
+      <pre>psql -U postgres -c "CREATE USER judicial_user WITH PASSWORD 'judicial_local_password';"
+psql -U postgres -c "CREATE DATABASE judicial_db OWNER judicial_user;"
+psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE judicial_db TO judicial_user;"</pre>
+      <p><strong>Verify it worked:</strong></p>
+      <pre>psql -U judicial_user -d judicial_db -c "SELECT version();"</pre>
+      <div class="ok">✅ If you see a PostgreSQL version string — the database is ready.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div>
+        <div class="phase-title">Install &amp; Compile</div>
+        <div class="phase-sub">Install all npm packages and compile smart contracts</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">📦 Install all dependencies <span class="tag tag-once">ONE TIME</span></div>
+      <pre># From the project root (judicial-blockchain/)
+npm install                    # Hardhat + OpenZeppelin
+npm --prefix backend install   # Express, ethers.js, Sequelize...
+npm --prefix frontend install  # React, ethers.js...</pre>
+      <p>This takes 2–4 minutes. You'll see npm progress bars.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">⚙️ Compile smart contracts <span class="tag tag-once">ONE TIME</span></div>
+      <pre>npx hardhat compile</pre>
+      <div class="ok">✅ Expected output: "Compiled 3 Solidity files successfully"</div>
+    </div>
+  </div>
+
+  <!-- PHASE 4: 4 Terminals -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div>
+        <div class="phase-title">Start All Services</div>
+        <div class="phase-sub">Open 4 terminals — one command each</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="tag tag-t1">Terminal 1</span> Start the Ethereum blockchain node</div>
+      <p>Run from the project root. <strong>Keep this running the entire time.</strong></p>
+      <pre>npx hardhat node</pre>
+      <div class="ok">✅ Ready when you see: "Started HTTP and WebSocket JSON-RPC server at http://127.0.0.1:8545"<br>You'll also see 20 test accounts listed with private keys.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="tag tag-t2">Terminal 2</span> Deploy smart contracts <span class="tag tag-once">ONE TIME</span></div>
+      <p>Run after Terminal 1 shows the RPC server is ready.</p>
+      <pre>npx hardhat run scripts/deploy.js --network localhost</pre>
+      <div class="ok">✅ Expected output:<br>
+[1/3] Deploying CaseRegistry... ✅<br>
+[2/3] Deploying HearingHistory... ✅<br>
+[3/3] Deploying JudicialDAO... ✅<br>
+Granting test roles to Hardhat accounts... ✅<br>
+Written: deployment/addresses.json | backend/abi/*.json | frontend/src/abi/*.json</div>
+      <div class="warn">⚠️ You only need to run this ONCE per Hardhat session. If you restart the blockchain (Terminal 1), redeploy here too.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="tag tag-t3">Terminal 3</span> Start the backend API server</div>
+      <pre>cd backend
+npm run dev</pre>
+      <div class="ok">✅ Ready when you see:<br>
+"Database connection established."<br>
+"Database models synced."<br>
+"Judicial Blockchain API running on port 4000"</div>
+
+      <p style="margin-top:12px"><strong>After the backend starts, seed the test users (do this once):</strong></p>
+      <pre>curl -X POST http://localhost:4000/api/auth/seed</pre>
+      <div class="ok">✅ Expected: {"seeded":[...],"message":"5 test users created"}</div>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="tag tag-t4">Terminal 4</span> Start the frontend</div>
+      <pre>cd frontend
+npm start</pre>
+      <div class="ok">✅ Browser opens automatically at http://localhost:3000<br>
+Expected: "Compiled successfully! Local: http://localhost:3000"</div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">5</div>
+      <div>
+        <div class="phase-title">Configure MetaMask</div>
+        <div class="phase-sub">Connect your wallet to the local blockchain</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🦊 Add Hardhat network to MetaMask</div>
+      <p>1. Click the <strong>network dropdown</strong> at the top of MetaMask<br>
+         2. Click <strong>"Add a custom network"</strong> (or "Add network manually")<br>
+         3. Fill in these exact values:</p>
+      <table>
+        <tr><th>Field</th><th>Value</th></tr>
+        <tr><td>Network name</td><td><code>Hardhat Local</code></td></tr>
+        <tr><td>RPC URL</td><td><code>http://127.0.0.1:8545</code></td></tr>
+        <tr><td>Chain ID</td><td><code>31337</code></td></tr>
+        <tr><td>Currency symbol</td><td><code>ETH</code></td></tr>
+        <tr><td>Block explorer URL</td><td>(leave blank)</td></tr>
+      </table>
+      <p>4. Click <strong>Save</strong> then select <strong>Hardhat Local</strong> as your active network.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🔑 Import a test wallet</div>
+      <p>1. Click your MetaMask avatar → <strong>Import Account</strong><br>
+         2. Select <strong>Private Key</strong><br>
+         3. Paste this key (Hardhat Account #0 — local only, never use on mainnet):</p>
+      <pre>0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80</pre>
+      <p>This account has 10,000 ETH on the local network and has ADMIN role on the contracts.</p>
+      <div class="warn">⚠️ This private key is public knowledge. ONLY use it for local testing. Never use it on mainnet or any real network.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">6</div>
+      <div>
+        <div class="phase-title">Login &amp; Test the System</div>
+        <div class="phase-sub">Walk through the core features</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🔐 Test login credentials</div>
+      <p>Go to <a href="http://localhost:3000/login" style="color:#7dd3fc">http://localhost:3000/login</a> and use any of these accounts:</p>
+      <table>
+        <tr><th>Role</th><th>Email</th><th>Password</th><th>Can do</th></tr>
+        <tr><td>Admin</td>  <td><code>admin@court.local</code></td>  <td><code>Admin@1234</code></td>  <td>Everything + DAO</td></tr>
+        <tr><td>Judge</td>  <td><code>judge@court.local</code></td>  <td><code>Judge@1234</code></td>  <td>Update status, log hearings</td></tr>
+        <tr><td>Lawyer</td> <td><code>lawyer@court.local</code></td> <td><code>Lawyer@1234</code></td> <td>File cases, upload docs</td></tr>
+        <tr><td>Clerk</td>  <td><code>clerk@court.local</code></td>  <td><code>Clerk@1234</code></td>  <td>File cases, log hearings</td></tr>
+        <tr><td>Auditor</td><td><code>audit@court.local</code></td>  <td><code>Audit@1234</code></td>  <td>View all cases (read-only)</td></tr>
+      </table>
+      <p style="margin-top:10px">The Login page also has quick-fill buttons for each role in development mode.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">📋 File your first case (as Lawyer)</div>
+      <p>1. Login as <code>lawyer@court.local</code> / <code>Lawyer@1234</code><br>
+         2. Click <strong>"🦊 Connect Wallet"</strong> in the navbar — approve MetaMask<br>
+         3. Click <strong>"File Case"</strong> in the navbar<br>
+         4. Fill in the wizard:</p>
+      <table>
+        <tr><th>Field</th><th>Example value</th></tr>
+        <tr><td>Case Number</td><td><code>CIV/2024/001</code></td></tr>
+        <tr><td>Case Type</td><td>Civil</td></tr>
+        <tr><td>Title</td><td>Sharma vs Mehta Property Dispute</td></tr>
+        <tr><td>Court ID</td><td><code>COURT-MUMBAI-001</code></td></tr>
+        <tr><td>Visibility</td><td>✅ Public</td></tr>
+      </table>
+      <p>5. Add 2 parties (Petitioner + Respondent)<br>
+         6. Upload any PDF, or type <code>QmTest123</code> in the CID field<br>
+         7. Review and click <strong>"⛓️ File Case on Blockchain"</strong><br>
+         8. Approve the MetaMask transaction popup<br>
+         9. Wait ~2 seconds → "Case filed successfully! ID: 1"</p>
+      <div class="ok">✅ Case is now permanently stored on the blockchain!</div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🏛️ Log a hearing (as Judge)</div>
+      <p>1. Logout → login as <code>judge@court.local</code><br>
+         2. Open the case you just filed from the Cases list<br>
+         3. Click <strong>"Update status → UnderReview"</strong> then <strong>"→ Scheduled"</strong><br>
+         4. Click <strong>"+ Log Hearing"</strong><br>
+         5. Fill in dates, outcome, order summary, IPFS CID<br>
+         6. Paste this wallet as presiding judge: <code>0x70997970C51812dc3A010C7d01b50e0d17dc79C8</code><br>
+         7. Click <strong>"⛓️ Log Hearing on Blockchain"</strong></p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">🔍 View the blockchain audit trail (as Auditor)</div>
+      <p>1. Login as <code>audit@court.local</code><br>
+         2. Open the case → click <strong>"View Audit Trail"</strong><br>
+         3. See every event (filed, status changes, hearings) with their transaction hashes<br>
+         4. Click any tx hash to verify it on the local block explorer (port 25000)</p>
+    </div>
+  </div>
+
+  <!-- Ports -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">7</div>
+      <div>
+        <div class="phase-title">Service URLs</div>
+        <div class="phase-sub">Where everything is running</div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="port-card"><div class="port">:3000</div><div class="label">Frontend — React App</div><a href="http://localhost:3000">http://localhost:3000</a></div>
+      <div class="port-card"><div class="port">:4000</div><div class="label">Backend API</div><a href="http://localhost:4000/health">http://localhost:4000/health</a></div>
+      <div class="port-card"><div class="port">:8545</div><div class="label">Ethereum RPC (Hardhat)</div><code>http://127.0.0.1:8545</code></div>
+      <div class="port-card"><div class="port">:5001</div><div class="label">IPFS API (if running)</div><a href="http://localhost:5001">http://localhost:5001</a></div>
+      <div class="port-card"><div class="port">:8080</div><div class="label">IPFS Gateway</div><a href="http://localhost:8080">http://localhost:8080/ipfs/</a></div>
+      <div class="port-card"><div class="port">:5432</div><div class="label">PostgreSQL</div><code>psql -U judicial_user judicial_db</code></div>
+    </div>
+  </div>
+
+  <!-- Troubleshooting -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">!</div>
+      <div>
+        <div class="phase-title">Troubleshooting</div>
+        <div class="phase-sub">Common issues and fixes</div>
+      </div>
+    </div>
+
+    <div class="trouble">
+      <div class="trouble-q">❌ "Cannot connect to database" or "ECONNREFUSED 5432"</div>
+      <div class="trouble-a">
+        PostgreSQL isn't running or the user doesn't exist.<br><br>
+        <pre>sudo service postgresql start              # Ubuntu
+brew services start postgresql@16         # macOS</pre>
+        Then re-run the CREATE USER / CREATE DATABASE commands from Phase 2.
+      </div>
+    </div>
+
+    <div class="trouble">
+      <div class="trouble-q">❌ "connect ECONNREFUSED 127.0.0.1:8545"</div>
+      <div class="trouble-a">
+        The Hardhat blockchain node isn't running. Open Terminal 1 and run:<br>
+        <pre>npx hardhat node</pre>
+      </div>
+    </div>
+
+    <div class="trouble">
+      <div class="trouble-q">❌ Backend crashes with "Cannot find module '../../abi/CaseRegistry.json'"</div>
+      <div class="trouble-a">
+        The contracts haven't been deployed yet. Run the deploy script (Terminal 2):<br>
+        <pre>npx hardhat run scripts/deploy.js --network localhost</pre>
+        This generates the ABI files. The backend placeholder ABIs are used until you deploy.
+      </div>
+    </div>
+
+    <div class="trouble">
+      <div class="trouble-q">❌ MetaMask shows "wrong network" or transaction fails</div>
+      <div class="trouble-a">
+        Make sure MetaMask is switched to <strong>Hardhat Local</strong> (Chain ID 31337).<br>
+        If you restarted the Hardhat node, reset your MetaMask account:<br>
+        Settings → Advanced → <strong>Clear activity tab data</strong><br>
+        Then redeploy contracts and try again.
+      </div>
+    </div>
+
+    <div class="trouble">
+      <div class="trouble-q">❌ "5 test users created" but login says invalid credentials</div>
+      <div class="trouble-a">
+        The seed endpoint created the users. Check the backend is running on port 4000:<br>
+        <pre>curl http://localhost:4000/health</pre>
+        Should return <code>{"status":"ok"}</code>. If not, check Terminal 3 for errors.
+      </div>
+    </div>
+
+    <div class="trouble">
+      <div class="trouble-q">❌ Frontend blank page or "Module not found" error</div>
+      <div class="trouble-a">
+        Clear node_modules and reinstall:<br>
+        <pre>cd frontend
+rm -rf node_modules
+npm install
+npm start</pre>
+      </div>
+    </div>
+
+    <div class="trouble">
+      <div class="trouble-q">❌ "Transaction reverted: caller is not a lawyer or clerk"</div>
+      <div class="trouble-a">
+        The connected MetaMask wallet doesn't have the LAWYER_ROLE on the contract.<br>
+        Make sure you imported Hardhat Account #0, #1, #2, or #3 (the ones granted roles by deploy.js).<br>
+        Or run: <pre>npx hardhat run scripts/grantRoles.js --network localhost</pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer style="text-align:center; padding: 32px; border-top: 1px solid #1e293b; color: #475569; font-size: 12px;">
+  JudicialChain — Blockchain-Based Case Filing & Hearing History System
+</footer>
+</body>
+</html>

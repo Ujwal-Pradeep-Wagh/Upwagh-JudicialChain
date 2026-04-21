@@ -1,0 +1,42 @@
+{
+  "name": "judicial-blockchain-system",
+  "version": "1.0.0",
+  "description": "Blockchain-Based Case Filing & Hearing History System",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "setup":          "node scripts/setupLocal.js",
+    "install:all":    "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "compile":        "npx hardhat compile",
+    "test":           "npx hardhat test",
+    "test:coverage":  "npx hardhat coverage",
+    "chain":          "npx hardhat node",
+    "deploy:local":   "npx hardhat run scripts/deploy.js --network localhost",
+    "deploy:pbft":    "npx hardhat run scripts/deploy.js --network pbft",
+    "deploy:sepolia": "npx hardhat run scripts/deploy.js --network sepolia",
+    "grant:roles":    "npx hardhat run scripts/grantRoles.js --network localhost",
+    "backend:dev":    "npm --prefix backend run dev",
+    "backend:start":  "npm --prefix backend start",
+    "frontend:dev":   "npm --prefix frontend start",
+    "frontend:build": "npm --prefix frontend run build",
+    "docker:up":      "docker-compose up -d",
+    "docker:down":    "docker-compose down",
+    "docker:logs":    "docker-compose logs -f",
+    "docker:build":   "docker-compose build",
+    "lint":           "npx solhint contracts/**/*.sol",
+    "gas-report":     "REPORT_GAS=true npx hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@openzeppelin/hardhat-upgrades":   "^3.0.0",
+    "hardhat":                          "^2.22.0",
+    "solhint":                          "^4.5.0",
+    "dotenv":                           "^16.0.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0"
+  }
+}

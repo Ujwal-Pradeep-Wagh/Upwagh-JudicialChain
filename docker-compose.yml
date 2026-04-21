@@ -1,0 +1,308 @@
+# docker-compose.yml
+# Full production stack: Ethereum node (PBFT) + IPFS + PostgreSQL + Backend + Frontend
+
+version: "3.9"
+
+services:
+
+  # ── Ethereum PBFT Node (Hyperledger Besu) ─────────────────────────────────
+  besu-node1:
+    image: hyperledger/besu:latest
+    container_name: besu-node1
+    volumes:
+      - ./deployment/besu/node1:/data
+      - ./deployment/besu/genesis.json:/genesis.json:ro
+    command: >
+      --data-path=/data
+      --genesis-file=/genesis.json
+      --rpc-http-enabled
+      --rpc-http-host=0.0.0.0
+      --rpc-http-port=8545
+      --rpc-http-api=ETH,NET,WEB3,IBFT
+      --rpc-ws-enabled
+      --rpc-ws-host=0.0.0.0
+      --rpc-ws-port=8546
+      --p2p-port=30303
+      --min-gas-price=0
+      --host-allowlist="*"
+      --rpc-http-cors-origins="*"
+      --logging=INFO
+    ports:
+      - "8545:8545"
+      - "8546:8546"
+      - "30303:30303"
+    networks:
+      - judicial-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8545"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  besu-node2:
+    image: hyperledger/besu:latest
+    container_name: besu-node2
+    volumes:
+      - ./deployment/besu/node2:/data
+      - ./deployment/besu/genesis.json:/genesis.json:ro
+    command: >
+      --data-path=/data
+      --genesis-file=/genesis.json
+      --rpc-http-enabled
+      --rpc-http-host=0.0.0.0
+      --rpc-http-port=8545
+      --p2p-port=30303
+      --bootnodes=enode://${BESU_NODE1_ENODE}@besu-node1:30303
+      --min-gas-price=0
+      --logging=INFO
+    depends_on:
+      besu-node1:
+        condition: service_healthy
+    networks:
+      - judicial-net
+    restart: unless-stopped
+
+  besu-node3:
+    image: hyperledger/besu:latest
+    container_name: besu-node3
+    volumes:
+      - ./deployment/besu/node3:/data
+      - ./deployment/besu/genesis.json:/genesis.json:ro
+    command: >
+      --data-path=/data
+      --genesis-file=/genesis.json
+      --rpc-http-enabled
+      --rpc-http-host=0.0.0.0
+      --rpc-http-port=8545
+      --p2p-port=30303
+      --bootnodes=enode://${BESU_NODE1_ENODE}@besu-node1:30303
+      --min-gas-price=0
+      --logging=INFO
+    depends_on:
+      besu-node1:
+        condition: service_healthy
+    networks:
+      - judicial-net
+    restart: unless-stopped
+
+  besu-node4:
+    image: hyperledger/besu:latest
+    container_name: besu-node4
+    volumes:
+      - ./deployment/besu/node4:/data
+      - ./deployment/besu/genesis.json:/genesis.json:ro
+    command: >
+      --data-path=/data
+      --genesis-file=/genesis.json
+      --rpc-http-enabled
+      --rpc-http-host=0.0.0.0
+      --rpc-http-port=8545
+      --p2p-port=30303
+      --bootnodes=enode://${BESU_NODE1_ENODE}@besu-node1:30303
+      --min-gas-price=0
+      --logging=INFO
+    depends_on:
+      besu-node1:
+        condition: service_healthy
+    networks:
+      - judicial-net
+    restart: unless-stopped
+
+  # ── IPFS Node ─────────────────────────────────────────────────────────────
+  ipfs:
+    image: ipfs/go-ipfs:latest
+    container_name: judicial-ipfs
+    environment:
+      - IPFS_PROFILE=server
+    volumes:
+      - ipfs_data:/data/ipfs
+      - ipfs_export:/export
+    ports:
+      - "4001:4001"       # P2P swarm
+      - "5001:5001"       # API
+      - "8080:8080"       # Gateway
+    networks:
+      - judicial-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ipfs", "id"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── PostgreSQL ────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: judicial-postgres
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-judicial_db}
+      POSTGRES_USER:     ${POSTGRES_USER:-judicial_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-securepassword}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./deployment/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    networks:
+      - judicial-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-judicial_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis (sessions + job queue) ──────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: judicial-redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redispass}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - judicial-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Contract Deployer (one-shot) ──────────────────────────────────────────
+  deployer:
+    build:
+      context: .
+      dockerfile: ./deployment/Dockerfile.deployer
+    container_name: judicial-deployer
+    environment:
+      RPC_URL:            http://besu-node1:8545
+      DEPLOY_PRIVATE_KEY: ${DEPLOY_PRIVATE_KEY}
+      PBFT_CHAIN_ID:      ${PBFT_CHAIN_ID:-1337}
+    volumes:
+      - ./deployment:/app/deployment
+      - ./frontend/src/abi:/app/frontend/src/abi
+    depends_on:
+      besu-node1:
+        condition: service_healthy
+    networks:
+      - judicial-net
+    restart: "no"
+
+  # ── Backend API ───────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: judicial-backend
+    environment:
+      NODE_ENV:           production
+      PORT:               4000
+      RPC_URL:            http://besu-node1:8545
+      IPFS_HOST:          ipfs
+      IPFS_PORT:          5001
+      IPFS_PROTOCOL:      http
+      DATABASE_URL:       postgresql://${POSTGRES_USER:-judicial_user}:${POSTGRES_PASSWORD:-securepassword}@postgres:5432/${POSTGRES_DB:-judicial_db}
+      REDIS_URL:          redis://:${REDIS_PASSWORD:-redispass}@redis:6379
+      RELAYER_PRIVATE_KEY: ${RELAYER_PRIVATE_KEY}
+      JWT_SECRET:         ${JWT_SECRET}
+      FRONTEND_ORIGIN:    ${FRONTEND_ORIGIN:-http://localhost:3000}
+    volumes:
+      - ./deployment/addresses.json:/app/deployment/addresses.json:ro
+      - ./frontend/src/abi:/app/abi:ro
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      besu-node1:
+        condition: service_healthy
+      ipfs:
+        condition: service_healthy
+    networks:
+      - judicial-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── Frontend ──────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_URL:       http://localhost:4000/api
+        REACT_APP_CHAIN_ID:      ${PBFT_CHAIN_ID:-1337}
+        REACT_APP_NETWORK_NAME:  "Judicial Network"
+        REACT_APP_RPC_URL:       http://localhost:8545
+        REACT_APP_EXPLORER_URL:  http://localhost:25000
+    container_name: judicial-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - judicial-net
+    restart: unless-stopped
+
+  # ── Nginx Reverse Proxy ───────────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: judicial-nginx
+    volumes:
+      - ./deployment/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deployment/nginx/certs:/etc/nginx/certs:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - judicial-net
+    restart: unless-stopped
+
+  # ── Block Explorer (Sirato / Besu-explorer) ───────────────────────────────
+  explorer:
+    image: web3labs/epirus-free:latest
+    container_name: judicial-explorer
+    environment:
+      NODE_ENDPOINT: http://besu-node1:8545
+      MONGODB_URI:   mongodb://mongo:27017/epirus
+    ports:
+      - "25000:80"
+    depends_on:
+      - besu-node1
+      - mongo
+    networks:
+      - judicial-net
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:6
+    container_name: judicial-mongo
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - judicial-net
+    restart: unless-stopped
+
+# ── Networks & Volumes ────────────────────────────────────────────────────────
+networks:
+  judicial-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  ipfs_data:
+  ipfs_export:
+  mongo_data:
